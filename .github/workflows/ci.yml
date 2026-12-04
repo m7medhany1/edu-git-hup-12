@@ -18,7 +18,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake build-essential libdrogon-dev libjsoncpp-dev uuid-dev zlib1g-dev libssl-dev libpq-dev postgresql-client libmysqlclient-dev libsqlite3-dev libhiredis-dev libyaml-cpp-dev libbrotli-dev libc-ares-dev
+          sudo apt-get install -y cmake build-essential libdrogon-dev libjsoncpp-dev uuid-dev zlib1g-dev libssl-dev libpq-dev postgresql-client libmariadb-dev libmariadb-dev-compat libsqlite3-dev libhiredis-dev libyaml-cpp-dev libbrotli-dev libc-ares-dev
       - name: Unit tests (grading, pages, AI parsing, quality)
         run: |
           g++ -std=c++20 -Wall -Wextra -I src tests/unit.cc -o unit && ./unit

@@ -1,7 +1,7 @@
 FROM ubuntu:24.04 AS build
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential cmake git libdrogon-dev libjsoncpp-dev uuid-dev zlib1g-dev libssl-dev libpq-dev libmysqlclient-dev libsqlite3-dev libhiredis-dev libyaml-cpp-dev libbrotli-dev libc-ares-dev \
+    build-essential cmake git libdrogon-dev libjsoncpp-dev uuid-dev zlib1g-dev libssl-dev libpq-dev libmariadb-dev libmariadb-dev-compat libsqlite3-dev libhiredis-dev libyaml-cpp-dev libbrotli-dev libc-ares-dev \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
 COPY CMakeLists.txt .

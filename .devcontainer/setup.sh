@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -e
 sudo apt-get update
-sudo apt-get install -y libdrogon-dev libjsoncpp-dev uuid-dev zlib1g-dev libssl-dev libpq-dev postgresql libmysqlclient-dev libsqlite3-dev libhiredis-dev libyaml-cpp-dev libbrotli-dev libc-ares-dev
+sudo apt-get install -y libdrogon-dev libjsoncpp-dev uuid-dev zlib1g-dev libssl-dev libpq-dev postgresql libmariadb-dev libmariadb-dev-compat libsqlite3-dev libhiredis-dev libyaml-cpp-dev libbrotli-dev libc-ares-dev
 sudo service postgresql start
 sudo -u postgres psql -c "CREATE USER eduquality WITH PASSWORD 'eduquality' SUPERUSER;" || true
 sudo -u postgres psql -c "CREATE DATABASE eduquality OWNER eduquality;" || true
