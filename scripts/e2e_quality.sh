@@ -11,7 +11,7 @@ csrf() { curl -s -b "$1" -c "$1" "$BASE/courses" | grep -o 'name="csrf" value="[
 post() { local jar=$1; shift; curl -s -b "$jar" -c "$jar" -o /dev/null -D - "$@" | grep -i '^location:' | head -1 | tr -d '\r' | sed 's/^[Ll]ocation: *//'; }
 idof() { sed -n 's/.*[?&]id=\([0-9]*\).*/\1/p' <<<"$1"; }
 
-SEED_ESSAY=0 SEED_STUDENTS=12 SEED_OUT="$J/seed.env" ADMIN_EMAIL=$AE ADMIN_PASSWORD=$AP BASE=$BASE bash "$(dirname "$0")/seed_demo.sh" >/dev/null
+SEED_ESSAY=0 SEED_PENDING=0 SEED_STUDENTS=12 SEED_OUT="$J/seed.env" ADMIN_EMAIL=$AE ADMIN_PASSWORD=$AP BASE=$BASE bash "$(dirname "$0")/seed_demo.sh" >/dev/null
 . "$J/seed.env"
 
 curl -s -c "$J/a" -o /dev/null -d "email=$AE&password=$AP" "$BASE/login"

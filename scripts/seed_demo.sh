@@ -7,6 +7,7 @@ BASE=${BASE:-http://localhost:8080}
 AE=${ADMIN_EMAIL:?set ADMIN_EMAIL}; AP=${ADMIN_PASSWORD:?set ADMIN_PASSWORD}
 N=${SEED_STUDENTS:-12}; ESSAY=${SEED_ESSAY:-1}; SFX=${SEED_SUFFIX:-$RANDOM}; OUT=${SEED_OUT:-/tmp/seed.env}
 PW='Demo-Student-123'
+WRONG=wrong; [ "${SEED_PENDING:-1}" = 0 ] && WRONG=""
 J=$(mktemp -d)
 fail() { echo "SEED FAIL: $*"; exit 1; }
 csrf() { curl -s -b "$1" -c "$1" "$BASE/courses" | grep -o 'name="csrf" value="[a-f0-9]*"' | head -1 | sed 's/.*value="//;s/"//'; }
@@ -44,7 +45,7 @@ for i in $(seq 1 "$N"); do
   A1=0; right 2 && A1=1
   A2=0; right 10 && A2=1
   A3=true; right 5 && A3=false
-  A4=wrong; right 7 && A4=vector
+  A4=$WRONG; right 7 && A4=vector
   ARGS=(--data-urlencode "csrf=$TS" --data-urlencode "id=$AID" --data-urlencode "q_${IDS[0]}=$A1" --data-urlencode "q_${IDS[1]}=$A2" --data-urlencode "q_${IDS[2]}=$A3" --data-urlencode "q_${IDS[3]}=$A4")
   if [ "$ESSAY" = 1 ]; then
     if [ $((i % 3)) -eq 0 ]; then ESS="Stack memory is automatic and fast, heap needs manual management and lives longer."; else ESS="Both store data."; fi
