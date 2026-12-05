@@ -1,4 +1,5 @@
 // EduQuality - Phase 6: server entry point. Auth routes live here, course/exam routes in courses.cc.
+#include "ai.h"
 #include "routes.h"
 #include "web.h"
 
@@ -46,12 +47,16 @@ int main() {
                     Json::Value j;
                     j["status"] = "ok";
                     j["database"] = "up";
+                    j["ai"] = ai::enabled();
+                    j["ai_provider"] = ai::provider();
                     (*shared)(HttpResponse::newHttpJsonResponse(j));
                 },
                 [shared](const orm::DrogonDbException &e) {
                     Json::Value j;
                     j["status"] = "degraded";
                     j["database"] = "down";
+                    j["ai"] = ai::enabled();
+                    j["ai_provider"] = ai::provider();
                     j["error"] = e.base().what();
                     auto r = HttpResponse::newHttpJsonResponse(j);
                     r->setStatusCode(k503ServiceUnavailable);
@@ -238,6 +243,7 @@ int main() {
     registerAiRoutes();
     registerQualityRoutes();
 
+    app().setFileTypes({"html", "js", "css", "svg", "png", "jpg", "jpeg", "gif", "ico", "webp", "woff", "woff2", "ttf", "txt", "json"});
     app().setDocumentRoot(staticDir)
         .addListener("0.0.0.0", static_cast<uint16_t>(std::stoi(port)))
         .setThreadNum(4)

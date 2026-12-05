@@ -45,6 +45,9 @@ int main() {
     course.teacher = "T \"x\"";
     for (const char *lang : {"ar", "en"}) {
         c.lang = lang;
+        auto hp = homePage(c);
+        assert(hp.find("/img/logo-mark.svg") != std::string::npos && hp.find("/img/favicon.svg") != std::string::npos && hp.find("apple-touch-icon") != std::string::npos);
+        assert(hp.find("EQ</span>") == std::string::npos);   // the text placeholder logo is gone
         auto p = coursesPage(c, true, false, {course}, "created");
         assert(p.find("<script>alert") == std::string::npos);
         assert(p.find("&lt;script&gt;") != std::string::npos || std::string(lang) == "en");

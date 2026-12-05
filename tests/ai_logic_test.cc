@@ -37,5 +37,18 @@ int main() {
     t = parseTips("just a sentence");
     assert(t.size() == 1);
     assert(cutUtf8("مرحبا", 3) == "م");   // never splits a 2-byte letter
+    // providers
+    AiPreset pr;
+    assert(aiPreset("groq", pr) && pr.openai && pr.baseUrl == "https://api.groq.com/openai/v1" && !pr.keyOptional && !pr.model.empty());
+    assert(aiPreset("gemini", pr) && pr.openai && pr.baseUrl.find("generativelanguage.googleapis.com") != std::string::npos);
+    assert(aiPreset("ollama", pr) && pr.keyOptional && pr.baseUrl == "http://localhost:11434/v1");
+    assert(aiPreset("anthropic", pr) && !pr.openai && pr.model == "claude-sonnet-5-5");
+    assert(aiPreset("openai", pr) && pr.baseUrl.empty() && pr.model.empty());
+    assert(!aiPreset("nonsense", pr));
+    Endpoint ep;
+    assert(splitUrl("https://api.groq.com/openai/v1/", ep) && ep.origin == "https://api.groq.com" && ep.path == "/openai/v1");
+    assert(splitUrl("http://localhost:11434/v1", ep) && ep.origin == "http://localhost:11434" && ep.path == "/v1");
+    assert(splitUrl("https://api.anthropic.com", ep) && ep.origin == "https://api.anthropic.com" && ep.path.empty());
+    assert(!splitUrl("ftp://x.com", ep) && !splitUrl("api.groq.com", ep) && !splitUrl("https://", ep) && !splitUrl("", ep));
     std::cout << "AI LOGIC OK\n";
 }

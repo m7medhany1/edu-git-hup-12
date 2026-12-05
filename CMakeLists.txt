@@ -5,7 +5,9 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# Some dev environments (e.g. Codespaces with conda) put an incompatible OpenSSL/yaml-cpp first on the path.
 list(APPEND CMAKE_IGNORE_PREFIX_PATH /opt/conda)
+
 find_package(Drogon CONFIG REQUIRED)
 find_package(OpenSSL REQUIRED)
 

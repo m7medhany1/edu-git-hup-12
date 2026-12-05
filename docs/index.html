@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2563eb">
+<title>EduQuality | منصة تقييم وضمان جودة التعليم</title>
+<meta name="description" content="EduQuality: automatic grading, human review, responsible AI and quality analytics. C++20, Drogon, PostgreSQL.">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
+<style>
+:root{--bg:#f3f5fb;--surface:#fff;--surface-2:#f8fafc;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--brand:#2563eb;--brand-soft:#eaf1ff;--grad:linear-gradient(135deg,#2563eb,#6d28d9);--ok:#166534;--ok-bg:#dcfce7;--warn:#92400e;--warn-bg:#fef3c7;--shadow:0 1px 2px rgba(15,23,42,.05),0 10px 28px rgba(15,23,42,.07);--font:"Cairo","Segoe UI",Tahoma,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0a1120;--surface:#111b30;--surface-2:#0e1729;--text:#e6edf7;--muted:#98a6bd;--border:#23304d;--brand:#7aa7ff;--brand-soft:#16233f;--ok:#86efac;--ok-bg:#12351f;--warn:#fcd34d;--warn-bg:#3a2a0a;--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.7}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 420px at 85% -10%,rgba(109,40,217,.12),transparent 60%),radial-gradient(800px 380px at 5% -5%,rgba(37,99,235,.14),transparent 60%)}
+html[lang=ar] .en{display:none}html[lang=en] .ar{display:none}
+a{color:var(--brand);text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+nav .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:11px;padding-bottom:11px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.2rem;color:var(--text)}
+.logo{width:36px;height:36px;display:block;filter:drop-shadow(0 4px 10px rgba(79,70,229,.35))}.hero-logo{display:block;width:96px;height:96px;margin:0 auto 18px;filter:drop-shadow(0 16px 30px rgba(79,70,229,.38))}
+.links{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.links a.l{color:var(--muted);font-weight:600;padding:6px 10px;font-size:.95rem}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:10px;border:1px solid transparent;background:var(--grad);color:#fff;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 6px 16px rgba(79,70,229,.28);transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.ghost{background:transparent;color:var(--text);border-color:var(--border);box-shadow:none}
+.btn.disabled{opacity:.55;cursor:not-allowed;pointer-events:none}
+.btn.small{padding:6px 13px;font-size:.88rem}
+.hero{text-align:center;padding:clamp(48px,9vw,96px) 0 34px}
+.pill{display:inline-block;padding:5px 14px;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-weight:700;font-size:.82rem;border:1px solid var(--border)}
+.hero h1{font-size:clamp(2.4rem,7.5vw,4.4rem);font-weight:800;line-height:1.15;margin:.3em 0 .2em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);font-size:clamp(1.02rem,2.4vw,1.3rem);max-width:680px;margin:0 auto 26px}
+.cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.badges{margin-top:20px;min-height:22px}
+section{padding:34px 0}
+h2{font-size:clamp(1.4rem,3.4vw,1.9rem);text-align:center;margin:0 0 6px}
+.sub{color:var(--muted);text-align:center;margin:0 auto 26px;max-width:620px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px;box-shadow:var(--shadow)}
+.ico{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:var(--brand-soft);font-size:1.5rem;margin-bottom:10px}
+.card h3{margin:.1em 0 .3em;font-size:1.1rem}.card p{margin:0;color:var(--muted);font-size:.96rem}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.step{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px 20px 20px;box-shadow:var(--shadow)}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--grad);color:#fff;font-weight:800;margin-bottom:10px}
+.step h3{margin:.1em 0 .3em;font-size:1.05rem}.step p{margin:0;color:var(--muted);font-size:.94rem}
+.preview{max-width:760px;margin:0 auto;background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.preview header{display:flex;gap:7px;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--surface-2);align-items:center}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--border)}
+.preview .body{padding:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:1.6rem;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.3}
+.kpi span{color:var(--muted);font-size:.85rem;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:9px 10px;text-align:start;border-bottom:1px solid var(--border)}th{color:var(--muted);font-size:.8rem}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:700;background:var(--warn-bg);color:var(--warn)}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}
+.note{color:var(--muted);font-size:.85rem;text-align:center;margin-top:10px}
+.tech{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.tech span{padding:7px 15px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-weight:700;font-size:.9rem;box-shadow:var(--shadow)}
+.limits{max-width:760px;margin:0 auto;background:var(--warn-bg);color:var(--warn);border-radius:16px;padding:18px 22px;font-size:.95rem}
+.limits ul{margin:.4em 0 0;padding-inline-start:1.2em}
+footer{text-align:center;color:var(--muted);font-size:.88rem;padding:34px 16px 44px;border-top:1px solid var(--border);margin-top:20px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#top"><img class="logo" src="img/logo-mark.svg" alt="" width="36" height="36"><span>EduQuality</span></a>
+  <div class="links">
+    <a class="l" href="#features"><span class="ar">المزايا</span><span class="en">Features</span></a>
+    <a class="l" href="#how"><span class="ar">كيف يعمل</span><span class="en">How it works</span></a>
+    <a class="l" href="#quality"><span class="ar">لوحة الجودة</span><span class="en">Quality</span></a>
+    <a class="l" href="#tech"><span class="ar">التقنية</span><span class="en">Tech</span></a>
+    <button class="btn ghost small" id="lang" type="button">English</button>
+    <a class="btn small" id="app-nav" href="#"><span class="ar">افتح التطبيق</span><span class="en">Open the app</span></a>
+  </div>
+</div></nav>
+
+<main id="top" class="wrap">
+  <div class="hero">
+    <img class="hero-logo" src="img/logo-mark.svg" alt="EduQuality" width="96" height="96">
+    <span class="pill">C++20 · Drogon · PostgreSQL · <span class="ar">ذكاء اصطناعي مسؤول</span><span class="en">Responsible AI</span></span>
+    <h1>EduQuality</h1>
+    <p class="lead"><span class="ar">منصة تقييم وضمان جودة التعليم: تصحيح آلي، ومراجعة بشرية، ومساعد ذكي، وتحليل لجودة الأسئلة والتصحيح.</span><span class="en">An assessment and education-quality platform: automatic grading, human review, an AI assistant, and analytics on question and grading quality.</span></p>
+    <div class="cta">
+      <a class="btn" id="app-hero" href="#"><span class="ar">جرّب التطبيق الحي</span><span class="en">Try the live app</span></a>
+      <a class="btn ghost" data-repo=""><span class="ar">الكود على GitHub</span><span class="en">Source on GitHub</span></a>
+      <a class="btn ghost" data-repo="/tree/main/docs"><span class="ar">الوثائق</span><span class="en">Documentation</span></a>
+    </div>
+    <div class="badges"><img id="ci-badge" alt="CI status" hidden></div>
+  </div>
+
+  <section id="features">
+    <h2><span class="ar">كل ما يحتاجه التقييم الجامعي</span><span class="en">Everything university assessment needs</span></h2>
+    <p class="sub"><span class="ar">ثلاثة أدوار، وأربعة أنواع أسئلة، وواجهة عربية/إنجليزية تعمل على الهاتف والكمبيوتر.</span><span class="en">Three roles, four question types, and a bilingual interface for phone and desktop.</span></p>
+    <div class="grid">
+      <div class="card"><div class="ico">⚡</div><h3><span class="ar">تصحيح آلي فوري</span><span class="en">Instant auto-grading</span></h3><p><span class="ar">الموضوعي والإجابات القصيرة في ثوانٍ، مع توحيد الحروف العربية والتشكيل.</span><span class="en">Objective and short answers in seconds, with Arabic text normalisation.</span></p></div>
+      <div class="card"><div class="ico">🧑‍🏫</div><h3><span class="ar">مراجعة بشرية</span><span class="en">Human review</span></h3><p><span class="ar">طابور للمدرس، ودرجة نهائية بيده، واعتراض للطالب مرة واحدة مع السبب.</span><span class="en">A teacher queue with the final say, and one dispute per grade with a reason.</span></p></div>
+      <div class="card"><div class="ico">🤖</div><h3><span class="ar">ذكاء اصطناعي بحدود</span><span class="en">AI with guardrails</span></h3><p><span class="ar">يقترح درجة المقالي بنسبة ثقة. المنخفضة تذهب للمدرس، وعينة تدقيق للتحقق.</span><span class="en">Essay scores come with a confidence level. Low confidence goes to a teacher, plus a spot-check sample.</span></p></div>
+      <div class="card"><div class="ico">📈</div><h3><span class="ar">تحليل الجودة</span><span class="en">Quality analytics</span></h3><p><span class="ar">صعوبة كل سؤال وتمييزه، ونسب النجاح، وفرق الذكاء الاصطناعي عن المدرس.</span><span class="en">Item difficulty and discrimination, pass rates, and the AI-vs-teacher gap.</span></p></div>
+      <div class="card"><div class="ico">🔐</div><h3><span class="ar">أمان مدروس</span><span class="en">Security by design</span></h3><p><span class="ar">PBKDF2 وحماية CSRF وصلاحيات في SQL نفسه، فالمدرس لا يرى إلا مقرراته.</span><span class="en">PBKDF2, CSRF protection, and permissions enforced in SQL: teachers only see their own courses.</span></p></div>
+      <div class="card"><div class="ico">🧪</div><h3><span class="ar">مُختبَر تلقائيًا</span><span class="en">Automatically tested</span></h3><p><span class="ar">اختبارات وحدات وأربعة اختبارات شاملة على PostgreSQL حقيقي في كل رفع.</span><span class="en">Unit tests plus four end-to-end suites against real PostgreSQL on every push.</span></p></div>
+    </div>
+  </section>
+
+  <section id="how">
+    <h2><span class="ar">رحلة الدرجة</span><span class="en">The journey of a grade</span></h2>
+    <p class="sub"><span class="ar">الذكاء الاصطناعي يساعد ولا يقرر وحده.</span><span class="en">AI assists; it never decides alone.</span></p>
+    <div class="steps">
+      <div class="step"><h3><span class="ar">يسلّم الطالب</span><span class="en">Student submits</span></h3><p><span class="ar">الموضوعي والقصير يُصحَّحان فورًا، والنتيجة تظهر في ثوانٍ.</span><span class="en">Objective and short answers are graded instantly.</span></p></div>
+      <div class="step"><h3><span class="ar">اقتراح الذكاء الاصطناعي</span><span class="en">AI suggests</span></h3><p><span class="ar">المقالي يحصل على درجة مقترحة ونسبة ثقة وملاحظات.</span><span class="en">Essays get a suggested score, confidence and feedback.</span></p></div>
+      <div class="step"><h3><span class="ar">قرار بحسب الثقة</span><span class="en">Confidence decides</span></h3><p><span class="ar">الثقة العالية تُعتمد، والمنخفضة تنتظر المدرس.</span><span class="en">High confidence is accepted; low confidence waits for a teacher.</span></p></div>
+      <div class="step"><h3><span class="ar">اعتراض وتدقيق</span><span class="en">Dispute and audit</span></h3><p><span class="ar">للطالب اعتراض واحد، وللمدرس عينة تدقيق للتصحيح الآلي.</span><span class="en">One dispute for the student, a spot-check sample for the teacher.</span></p></div>
+    </div>
+  </section>
+
+  <section id="quality">
+    <h2><span class="ar">لوحة جودة التقييم</span><span class="en">Assessment quality dashboard</span></h2>
+    <p class="sub"><span class="ar">تُظهر الأسئلة الصعبة جدًا أو السهلة جدًا أو الضعيفة التمييز.</span><span class="en">Surfaces questions that are too hard, too easy or discriminate poorly.</span></p>
+    <div class="preview">
+      <header><span class="dot"></span><span class="dot"></span><span class="dot"></span></header>
+      <div class="body">
+        <div class="kpis">
+          <div class="kpi"><b>12 / 12</b><span><span class="ar">تسليمات مصححة</span><span class="en">Graded submissions</span></span></div>
+          <div class="kpi"><b>58.3%</b><span><span class="ar">متوسط الدرجات</span><span class="en">Average score</span></span></div>
+          <div class="kpi"><b>66.7%</b><span><span class="ar">نسبة النجاح</span><span class="en">Pass rate</span></span></div>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th><span class="ar">السهولة</span><span class="en">Ease</span></th><th><span class="ar">التمييز</span><span class="en">Discrimination</span></th><th></th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>91.7%</td><td>0.36</td><td><span class="tag"><span class="ar">سهل جدًا</span><span class="en">Very easy</span></span></td></tr>
+            <tr><td>2</td><td>25.0%</td><td>0.51</td><td><span class="tag"><span class="ar">صعب جدًا</span><span class="en">Very hard</span></span></td></tr>
+            <tr><td>3</td><td>58.3%</td><td>0.69</td><td><span class="tag ok">✓</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="note"><span class="ar">مثال توضيحي ببيانات تجريبية من سكربت التجربة المرفق، وليس نتائج حقيقية.</span><span class="en">Illustration using demo data from the bundled seed script, not real results.</span></p>
+  </section>
+
+  <section id="tech">
+    <h2><span class="ar">التقنية</span><span class="en">Built with</span></h2>
+    <p class="sub"><span class="ar">خادم واحد بلغة C++، وصفحات تُولَّد على الخادم، وقاعدة بيانات علائقية.</span><span class="en">One C++ server, server-rendered pages, and a relational database.</span></p>
+    <div class="tech"><span>C++20</span><span>Drogon</span><span>PostgreSQL</span><span>OpenSSL (PBKDF2)</span><span>Docker</span><span>GitHub Actions</span><span>Claude API</span></div>
+  </section>
+
+  <section>
+    <div class="limits">
+      <b><span class="ar">نسخة MVP: قيود نذكرها بصراحة</span><span class="en">An MVP: limits we state openly</span></b>
+      <ul>
+        <li><span class="ar">الجلسات في ذاكرة الخادم، ولا حد لمحاولات الدخول، والمؤقت إرشادي.</span><span class="en">Sessions live in server memory, login attempts are not rate-limited, and the exam timer is advisory.</span></li>
+        <li><span class="ar">الذكاء الاصطناعي اختياري، وثقته تقدير من النموذج وليست مقياسًا إحصائيًا.</span><span class="en">AI is optional and its confidence is the model's own estimate, not a statistic.</span></li>
+        <li><a data-repo="/blob/main/docs/SECURITY_AND_PRODUCTION.md"><span class="ar">قائمة التحويل إلى منتج حقيقي</span><span class="en">Checklist for turning this into a product</span></a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>EduQuality · <span class="ar">مشروع تخرج جامعي</span><span class="en">University graduation project</span></footer>
+
+<script>
+// 1) After deploying the app (e.g. on Render), put its address here, e.g. "https://eduquality.onrender.com"
+var APP_URL = "";
+
+(function () {
+  // language toggle (Arabic default), remembered between visits
+  var root = document.documentElement, btn = document.getElementById('lang');
+  function setLang(l) { root.lang = l; root.dir = l === 'ar' ? 'rtl' : 'ltr'; btn.textContent = l === 'ar' ? 'English' : 'العربية'; try { localStorage.setItem('eq-lang', l); } catch (e) {} }
+  var saved = 'ar'; try { saved = localStorage.getItem('eq-lang') || 'ar'; } catch (e) {}
+  setLang(saved);
+  btn.addEventListener('click', function () { setLang(root.lang === 'ar' ? 'en' : 'ar'); });
+
+  // links to the live app
+  ['app-nav', 'app-hero'].forEach(function (id) {
+    var a = document.getElementById(id);
+    if (APP_URL) { a.href = APP_URL; a.target = '_blank'; a.rel = 'noopener'; } else { a.classList.add('disabled'); a.removeAttribute('href'); }
+  });
+
+  // repository links are derived from the Pages address: https://USER.github.io/REPO/
+  var host = location.hostname, parts = location.pathname.split('/').filter(Boolean);
+  var repo = (host.slice(-10) === '.github.io' && parts[0]) ? 'https://github.com/' + host.split('.')[0] + '/' + parts[0] : '';
+  document.querySelectorAll('[data-repo]').forEach(function (a) {
+    if (repo) { a.href = repo + a.getAttribute('data-repo'); a.target = '_blank'; a.rel = 'noopener'; } else { a.classList.add('disabled'); }
+  });
+  if (repo) {
+    var img = document.getElementById('ci-badge');
+    img.src = repo + '/actions/workflows/ci.yml/badge.svg';
+    img.onload = function () { img.hidden = false; };
+  }
+})();
+</script>
+</body>
+</html>

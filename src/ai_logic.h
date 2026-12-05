@@ -98,6 +98,44 @@ inline std::string recommendSystemPrompt(const std::string &lang) {
            langName(lang) + ".";
 }
 
+// ---------- provider presets and URL handling ----------
+struct AiPreset {
+    std::string baseUrl, model;
+    bool openai = true;        // true: OpenAI-compatible /chat/completions; false: Anthropic /v1/messages
+    bool keyOptional = false;  // local servers (Ollama) need no key
+};
+
+// Known provider names. Model names change over time: override with AI_MODEL when a provider retires one.
+inline bool aiPreset(const std::string &name, AiPreset &out) {
+    if (name == "anthropic") { out = {"https://api.anthropic.com", "claude-sonnet-5-5", false, false}; return true; }
+    if (name == "groq") { out = {"https://api.groq.com/openai/v1", "llama-3.3-70b-versatile", true, false}; return true; }
+    if (name == "gemini") { out = {"https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash", true, false}; return true; }
+    if (name == "ollama") { out = {"http://localhost:11434/v1", "qwen2.5:7b", true, true}; return true; }
+    if (name == "openai") { out = {"", "", true, false}; return true; }  // any other OpenAI-compatible service: set AI_BASE_URL and AI_MODEL
+    return false;
+}
+
+struct Endpoint {
+    std::string origin;  // scheme://host[:port]
+    std::string path;    // optional prefix such as /openai/v1 (no trailing slash)
+};
+
+inline bool splitUrl(const std::string &url, Endpoint &out) {
+    size_t s = url.find("://");
+    if (s == std::string::npos) return false;
+    const std::string scheme = url.substr(0, s);
+    if (scheme != "http" && scheme != "https") return false;
+    size_t hostStart = s + 3;
+    size_t slash = url.find('/', hostStart);
+    std::string host = url.substr(hostStart, slash == std::string::npos ? std::string::npos : slash - hostStart);
+    if (host.empty() || host.find(' ') != std::string::npos) return false;
+    std::string path = slash == std::string::npos ? "" : url.substr(slash);
+    while (!path.empty() && path.back() == '/') path.pop_back();
+    out.origin = scheme + "://" + host;
+    out.path = path;
+    return true;
+}
+
 inline std::string insightsSystemPrompt(const std::string &lang) {
     return "[TASK:INSIGHTS]\nYou are an assessment-quality expert advising an instructor. You get item statistics for one exam: "
            "'correct-rate' is the average share of full marks (low = hard), 'discrimination' is the correlation of the item with the rest of the test "

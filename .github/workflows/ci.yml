@@ -45,6 +45,13 @@ jobs:
           bash scripts/e2e.sh
           bash scripts/e2e_ai.sh
           bash scripts/e2e_quality.sh
+          # second pass: same AI features through the OpenAI-compatible path used by Groq / Gemini / Ollama
+          pkill -f build/eduquality || true
+          sleep 2
+          AI_PROVIDER=openai AI_BASE_URL=http://127.0.0.1:9999/v1 AI_MODEL=mock AI_AUTOGRADE=on ./build/eduquality > server2.log 2>&1 &
+          sleep 5
+          curl -s localhost:8080/health | grep -q '"ai_provider":"openai"'
+          bash scripts/e2e_ai.sh
       - name: Server log (on failure)
         if: failure()
-        run: cat server.log || true
+        run: cat server.log server2.log 2>/dev/null || true

@@ -1,4 +1,6 @@
-# EduQuality 🎓
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/logo-dark.svg"><img src="docs/img/logo.svg" alt="EduQuality" width="380"></picture></p>
+
+# EduQuality
 
 **EduQuality** منصة تقييم وضمان جودة التعليم: اختبارات بتصحيح آلي، ومراجعة بشرية، ومساعد ذكي، ولوحة تحليل جودة للأسئلة والتصحيح.
 *An assessment and education-quality platform: automatic grading, human review, an AI assistant, and a quality-analytics dashboard.*
@@ -34,15 +36,23 @@ ADMIN_EMAIL=admin@eduquality.local ADMIN_PASSWORD='ChangeMe-12345' bash scripts/
 ```
 تنشئ مقررًا واختبارًا و12 طالبًا بتسليمات متنوعة، فتمتلئ لوحة الجودة. (كلمة مرور الطلاب التجريبيين: `Demo-Student-123`.)
 
+## الموقع على الإنترنت
+- **الموقع التعريفي:** `docs/index.html` على **GitHub Pages** (Settings ← Pages ← Deploy from a branch ← main ← /docs).
+- **التطبيق الحي:** يحتاج خادمًا وقاعدة بيانات، فيُنشر على Render أو غيره (GitHub Pages لا يشغّل C++).
+- التفاصيل وتفعيل الذكاء الاصطناعي: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+- للتحقق أن مفتاح الذكاء الاصطناعي مقروء: `curl localhost:8080/health` يعرض `"ai":true`.
+
 ## الإعدادات (متغيرات بيئة)
 | المتغير | المعنى | الافتراضي |
 |---|---|---|
 | `DB_HOST` `DB_PORT` `DB_NAME` `DB_USER` `DB_PASSWORD` | PostgreSQL | localhost / 5432 / eduquality ×3 |
 | `PORT` | منفذ الخادم | 8080 |
 | `ADMIN_EMAIL` `ADMIN_PASSWORD` | ينشئ أول مدير عند التشغيل | — |
-| `AI_API_KEY` | مفتاح الذكاء الاصطناعي. فارغ = الميزات الذكية متوقفة | — |
-| `AI_MODEL` | النموذج | `claude-sonnet-5-5` |
-| `AI_AUTOGRADE` | `off` = الذكاء الاصطناعي يقترح فقط والمدرس يقرر | `on` |
+| `AI_PROVIDER` | `groq` (مجاني) / `gemini` (مجاني) / `ollama` (محلي) / `openai` (أي خدمة متوافقة) / `anthropic` | `anthropic` |
+| `AI_API_KEY` | مفتاح المزوّد. فارغ = الميزات الذكية متوقفة | — |
+| `AI_MODEL` | يغيّر النموذج الافتراضي للمزوّد | بحسب المزوّد |
+| `AI_BASE_URL` | عنوان الخدمة (مطلوب مع `openai`) | بحسب المزوّد |
+| `AI_AUTOGRADE` | `on` يعتمد المقالي واثق الدرجة، `off` اقتراح فقط | on مع Claude، off مع غيره |
 
 قاعدة البيانات: الهجرات في `db/migrations/*.sql` تُطبَّق بالترتيب (001 إلى 005). في Docker تُطبَّق تلقائيًا عند أول إنشاء. وفي قاعدة موجودة:
 ```bash
@@ -64,6 +74,7 @@ for f in db/migrations/*.sql; do PGPASSWORD=eduquality psql -h localhost -U eduq
 | [docs/QUALITY_METRICS.md](docs/QUALITY_METRICS.md) | تعريف مؤشرات الجودة وحدودها |
 | [docs/SECURITY_AND_PRODUCTION.md](docs/SECURITY_AND_PRODUCTION.md) | الأمان، والقيود الحالية، وما يلزم للإنتاج |
 | [docs/TESTING.md](docs/TESTING.md) | استراتيجية الاختبار |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | النشر على GitHub Pages وRender، وتفعيل الذكاء الاصطناعي |
 | [docs/PRESENTATION.md](docs/PRESENTATION.md) | خطة عرض التخرج وسيناريو العرض وأسئلة اللجنة |
 | [docs/PHASES.md](docs/PHASES.md) | سجل المراحل |
 

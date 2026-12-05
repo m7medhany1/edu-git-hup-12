@@ -7,6 +7,8 @@ BASE=${BASE:-http://localhost:8080}
 AE=${ADMIN_EMAIL:?set ADMIN_EMAIL}; AP=${ADMIN_PASSWORD:?set ADMIN_PASSWORD}
 N=${SEED_STUDENTS:-12}; ESSAY=${SEED_ESSAY:-1}; SFX=${SEED_SUFFIX:-$RANDOM}; OUT=${SEED_OUT:-/tmp/seed.env}
 PW='Demo-Student-123'
+# SEED_PENDING=0: wrong short answers are left blank (graded 0 automatically) so every submission is fully graded.
+# Default (1): a wrong-looking short answer and every essay wait in the teacher's review queue, as in real use.
 WRONG=wrong; [ "${SEED_PENDING:-1}" = 0 ] && WRONG=""
 J=$(mktemp -d)
 fail() { echo "SEED FAIL: $*"; exit 1; }

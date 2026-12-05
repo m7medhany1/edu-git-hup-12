@@ -16,13 +16,20 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_POST(self):
-        if not self.headers.get("x-api-key") or not self.headers.get("anthropic-version"):
-            return self._send(401, {"type": "error", "error": {"type": "authentication_error", "message": "missing headers"}})
+        openai = self.path.rstrip("/").endswith("/chat/completions")
+        auth_ok = bool(self.headers.get("Authorization", "").startswith("Bearer ")) if openai else bool(self.headers.get("x-api-key") and self.headers.get("anthropic-version"))
+        if not auth_ok:
+            return self._send(401, {"type": "error", "error": {"type": "authentication_error", "message": "missing credentials"}})
         length = int(self.headers.get("Content-Length", "0"))
         body = json.loads(self.rfile.read(length) or b"{}")
-        system = body.get("system", "") or ""
-        text = " ".join(m["content"] if isinstance(m.get("content"), str) else json.dumps(m.get("content")) for m in body.get("messages", []))
-        roles = [m.get("role") for m in body.get("messages", [])]
+        msgs = body.get("messages", [])
+        if openai:  # OpenAI format: system prompt is the first message
+            system = msgs[0]["content"] if msgs and msgs[0].get("role") == "system" else ""
+            msgs = [m for m in msgs if m.get("role") != "system"]
+        else:
+            system = body.get("system", "") or ""
+        text = " ".join(m["content"] if isinstance(m.get("content"), str) else json.dumps(m.get("content")) for m in msgs)
+        roles = [m.get("role") for m in msgs]
         if not roles or roles[0] != "user" or any(a == b for a, b in zip(roles, roles[1:])):
             return self._send(400, {"type": "error", "error": {"type": "invalid_request_error", "message": "roles must alternate"}})
         if "[TASK:GRADE]" in system:
@@ -39,6 +46,9 @@ class Handler(BaseHTTPRequestHandler):
             reply = "- Review recursion basics\n- Practice more examples"
         else:
             reply = "MOCK-REPLY"
+        if openai:
+            return self._send(200, {"id": "chatcmpl-mock", "object": "chat.completion", "model": body.get("model"),
+                                    "choices": [{"index": 0, "message": {"role": "assistant", "content": reply}, "finish_reason": "stop"}]})
         self._send(200, {"id": "msg_mock", "type": "message", "role": "assistant", "model": body.get("model"),
                          "content": [{"type": "text", "text": reply}], "stop_reason": "end_turn"})
 

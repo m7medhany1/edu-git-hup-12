@@ -77,6 +77,16 @@ inline std::string tr(const std::string &lang, const std::string &key) {
         {"review_queue", {"طابور المراجعة", "Review queue"}},
         {"assistant", {"المساعد الذكي", "AI assistant"}},
         {"quality", {"لوحة الجودة", "Quality"}},
+        {"hero_pill", {"C++20 · PostgreSQL · ذكاء اصطناعي مسؤول", "C++20 · PostgreSQL · Responsible AI"}},
+        {"roles_title", {"لكل مستخدم تجربته", "A tailored experience for every role"}},
+        {"feat_auto_t", {"تصحيح آلي فوري", "Instant automatic grading"}},
+        {"feat_auto_d", {"الأسئلة الموضوعية والإجابات القصيرة تُصحَّح في ثوانٍ مع دعم الحروف العربية.", "Objective and short-answer questions are graded in seconds, with Arabic text support."}},
+        {"feat_review_t", {"مراجعة بشرية وشفافية", "Human review and transparency"}},
+        {"feat_review_d", {"المدرس يقرر الدرجة النهائية، والطالب يعترض مرة واحدة مع ذكر السبب.", "Teachers set the final score, and students can dispute a grade once, with a reason."}},
+        {"feat_ai_t", {"ذكاء اصطناعي مسؤول", "Responsible AI"}},
+        {"feat_ai_d", {"يقترح درجة المقالي بنسبة ثقة: الثقة المنخفضة تذهب للمدرس، مع عينة تدقيق.", "Suggests essay scores with a confidence level: low confidence goes to a teacher, plus a spot-check sample."}},
+        {"feat_quality_t", {"تحليل جودة التقييم", "Assessment quality analytics"}},
+        {"feat_quality_d", {"صعوبة كل سؤال وقدرته على التمييز ونسب النجاح وتنبيهات تلقائية.", "Question difficulty and discrimination, pass rates and automatic alerts."}},
         {"recommendations", {"توصياتي", "My recommendations"}},
     };
     auto it = D.find(key);
@@ -91,8 +101,13 @@ inline std::string layout(const PageCtx &c, const std::string &title, const std:
     std::string h;
     h += "<!doctype html><html lang=\"" + lang + "\" dir=\"" + (ar ? "rtl" : "ltr") + "\"><head>";
     h += "<meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">";
+    h += "<meta name=\"theme-color\" content=\"#2563eb\">";
+    // Cairo (Arabic + Latin). If the font cannot load, the CSS falls back to system fonts.
+    h += R"(<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>)";
+    h += R"(<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">)";
+    h += R"(<link rel="icon" type="image/svg+xml" href="/img/favicon.svg"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png">)";
     h += "<title>" + esc(title) + " | EduQuality</title><link rel=\"stylesheet\" href=\"/css/style.css\"></head><body>";
-    h += "<header class=\"nav\"><a class=\"brand\" href=\"/\">EduQuality</a><nav class=\"links\">";
+    h += "<header class=\"nav\"><a class=\"brand\" href=\"/\"><img class=\"logo\" src=\"/img/logo-mark.svg\" alt=\"\" width=\"36\" height=\"36\"><span>EduQuality</span></a><nav class=\"links\">";
     if (c.loggedIn) {
         h += "<a class=\"btn ghost\" href=\"/courses\">" + tr(lang, "courses") + "</a>";
         if (c.role == "teacher" || c.role == "admin") {
@@ -108,7 +123,8 @@ inline std::string layout(const PageCtx &c, const std::string &title, const std:
         h += "<a class=\"btn\" href=\"/register\">" + tr(lang, "register") + "</a>";
     }
     h += "<a class=\"btn ghost\" href=\"" + esc(c.path) + "?lang=" + other + "\">" + (ar ? "English" : "العربية") + "</a>";
-    h += "</nav></header>" + body + "</body></html>";
+    h += "</nav></header>" + body;
+    h += "<footer class=\"site-footer\">EduQuality · " + tr(lang, "tagline") + "</footer></body></html>";
     return h;
 }
 
@@ -122,16 +138,22 @@ inline std::string alertBox(const std::string &lang, const std::string &code) {
 }
 
 inline std::string homePage(const PageCtx &c) {
-    std::string b = "<main class=\"hero\"><h1>EduQuality</h1><p>" + tr(c.lang, "tagline") + "</p><div class=\"cards\">";
-    b += "<div class=\"card\">🎓<h3>" + tr(c.lang, "student") + "</h3></div>";
-    b += "<div class=\"card\">👩‍🏫<h3>" + tr(c.lang, "teacher") + "</h3></div>";
-    b += "<div class=\"card\">📊<h3>" + tr(c.lang, "admin") + "</h3></div></div>";
+    std::string b = "<main class=\"hero\"><img class=\"hero-logo\" src=\"/img/logo-mark.svg\" alt=\"EduQuality\" width=\"88\" height=\"88\"><span class=\"pill\">" + tr(c.lang, "hero_pill") + "</span><h1>EduQuality</h1><p class=\"lead\">" + tr(c.lang, "tagline") + "</p><div class=\"cta\">";
     if (c.loggedIn) {
-        b += "<a class=\"btn\" href=\"/dashboard\">" + tr(c.lang, "dashboard") + "</a> ";
+        b += "<a class=\"btn\" href=\"/dashboard\">" + tr(c.lang, "dashboard") + "</a>";
     } else {
-        b += "<a class=\"btn\" href=\"/login\">" + tr(c.lang, "login") + "</a> ";
+        b += "<a class=\"btn\" href=\"/login\">" + tr(c.lang, "login") + "</a><a class=\"btn ghost\" href=\"/register\">" + tr(c.lang, "register") + "</a>";
     }
-    b += "<a class=\"btn ghost\" href=\"/health\">" + tr(c.lang, "status") + "</a></main>";
+    b += "</div></main><section class=\"section\"><div class=\"cards\">";
+    const char *feats[][2] = {{"⚡", "feat_auto"}, {"🧑‍🏫", "feat_review"}, {"🤖", "feat_ai"}, {"📈", "feat_quality"}};
+    for (const auto &f : feats)
+        b += std::string("<div class=\"card feature\"><div class=\"ico\">") + f[0] + "</div><h3>" + tr(c.lang, std::string(f[1]) + "_t") + "</h3><p>" +
+             tr(c.lang, std::string(f[1]) + "_d") + "</p></div>";
+    b += "</div></section><section class=\"section\"><h2 class=\"center\">" + tr(c.lang, "roles_title") + "</h2><div class=\"cards\">";
+    b += "<div class=\"card feature\"><div class=\"ico\">🎓</div><h3>" + tr(c.lang, "student") + "</h3><p>" + tr(c.lang, "student_desc") + "</p></div>";
+    b += "<div class=\"card feature\"><div class=\"ico\">👩‍🏫</div><h3>" + tr(c.lang, "teacher") + "</h3><p>" + tr(c.lang, "teacher_desc") + "</p></div>";
+    b += "<div class=\"card feature\"><div class=\"ico\">📊</div><h3>" + tr(c.lang, "admin") + "</h3><p>" + tr(c.lang, "admin_desc") + "</p></div>";
+    b += "</div></section>";
     return layout(c, "EduQuality", b);
 }
 

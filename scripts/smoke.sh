@@ -9,6 +9,10 @@ fail() { echo "SMOKE FAIL: $*"; exit 1; }
 
 curl -fsS "$BASE/health" >/dev/null || fail "/health"
 [ "$(code "$BASE/login")" = 200 ] || fail "login page"
+[ "$(code "$BASE/css/style.css")" = 200 ] || fail "stylesheet not served"
+[ "$(code "$BASE/img/logo-mark.svg")" = 200 ] || fail "logo not served"
+H=$(curl -s -D - -o /dev/null "$BASE/img/logo-mark.svg"); grep -qi '^content-type: *image/svg' <<<"$H" || fail "svg content-type: $H"
+H=$(curl -s -D - -o /dev/null "$BASE/img/apple-touch-icon.png"); grep -qi '^content-type: *image/png' <<<"$H" || fail "png content-type: $H"
 [ "$(code "$BASE/admin/users")" = 302 ] || fail "anonymous should be redirected from /admin/users"
 [ "$(code "$BASE/courses")" = 302 ] || fail "anonymous should be redirected from /courses"
 [ "$(code -c "$J/a" -d "email=$AE&password=$AP" "$BASE/login")" = 302 ] || fail "admin login"
