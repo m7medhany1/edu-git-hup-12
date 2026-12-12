@@ -1,34 +1,39 @@
-/* EduQuality design system — Premium Minimal, calm teal (approved 2026-12-12)
-   Light theme. Navy/teal is for navigation and headings only; the primary
-   teal is for primary actions and selected items; status colors are semantic. */
-:root {
-  --eq-deep: #0C2E35;        /* sidebar, headings */
-  --eq-primary: #0E7C86;     /* primary actions, selected */
-  --eq-primary-hover: #0B6871;
-  --eq-progress: #14957A;    /* progress, growth, EduForest */
-  --eq-soft: #E2F0EE;        /* soft highlight surfaces */
-  --eq-bg: #F5F8F8;          /* page background */
-  --eq-surface: #FFFFFF;     /* cards */
-  --eq-text: #1C2B2E;
-  --eq-text-2: #5F7377;
-  --eq-border: #DDE8E6;
-  --eq-success: #0E6B4A;
-  --eq-success-bg: #E6F4EE;
-  --eq-warning: #8A5A00;
-  --eq-warning-bg: #FFF4DE;
-  --eq-error: #B42318;
-  --eq-error-bg: #FDECEC;
-  --eq-radius: 12px;
-  --eq-radius-sm: 8px;
-  --eq-font: "IBM Plex Sans Arabic", Tajawal, Inter, system-ui, sans-serif;
+/* EduQuality design system — Premium Minimal, calm teal (approved 2026-12-12).
+   Loaded after /css/style.css; overrides its blue-violet variables. */
+:root{
+  --eq-deep:#0C2E35; --eq-primary:#0E7C86; --eq-primary-hover:#0B6871;
+  --eq-progress:#14957A; --eq-soft:#E2F0EE; --eq-bg:#F5F8F8;
+  --bg:#F5F8F8; --surface:#FFFFFF; --surface-2:#EFF5F4;
+  --text:#1C2B2E; --muted:#5F7377; --border:#DDE8E6;
+  --brand:#0E7C86; --brand-strong:#0B6871; --brand-soft:#E2F0EE; --accent:#14957A;
+  --ok-bg:#E6F4EE; --ok:#0E6B4A; --err-bg:#FDECEC; --err:#B42318;
+  --warn-bg:#FFF4DE; --warn:#8A5A00;
+  --btn-grad:linear-gradient(135deg,#0E7C86 0%,#0E7C86 100%);
+  --radius:12px; --radius-sm:8px;
+  --shadow:0 1px 2px rgba(12,46,53,.05);
+  --shadow-lg:0 2px 8px rgba(12,46,53,.08);
+  --font:"IBM Plex Sans Arabic",Tajawal,Inter,system-ui,sans-serif;
 }
-body { background: var(--eq-bg); color: var(--eq-text); font-family: var(--eq-font); }
-.eq-sidebar { background: var(--eq-deep); color: #fff; }
-.eq-sidebar a { color: #B9D2D0; border-radius: var(--eq-radius-sm); }
-.eq-sidebar a.active { background: var(--eq-primary); color: #fff; font-weight: 700; }
-.eq-card { background: var(--eq-surface); border: 1px solid var(--eq-border); border-radius: var(--eq-radius); }
-.eq-card--next { background: var(--eq-soft); border-color: #CBE3DF; }
-.eq-btn { background: var(--eq-primary); color: #fff; border: 0; border-radius: var(--eq-radius-sm); font-weight: 700; cursor: pointer; }
-.eq-btn:hover { background: var(--eq-primary-hover); }
-.eq-progress { height: 7px; background: var(--eq-soft); border-radius: 999px; overflow: hidden; }
-.eq-progress > i { display: block; height: 100%; background: var(--eq-progress); border-radius: 999px; }
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0A1F24; --surface:#102E35; --surface-2:#0D272E;
+    --text:#E6F0EE; --muted:#9DB8B4; --border:#1E4048;
+    --brand:#4FC3B5; --brand-strong:#7AD3C6; --brand-soft:#143A41; --accent:#4FC3B5;
+    --btn-grad:linear-gradient(135deg,#0E7C86 0%,#0E7C86 100%);
+    --shadow:0 1px 2px rgba(0,0,0,.35); --shadow-lg:0 2px 8px rgba(0,0,0,.4);
+  }
+}
+body::before{background:none}
+.nav{background:#0C2E35;backdrop-filter:none;border-bottom:1px solid #0C2E35}
+.brand{color:#fff}
+.logo,.hero-logo{filter:none}
+.links .btn.ghost{color:#D7E8E5;border-color:rgba(255,255,255,.28)}
+.links .btn.ghost:hover{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.45)}
+.btn{box-shadow:none}
+.btn:hover{box-shadow:none;filter:brightness(1.06)}
+.hero h1{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--eq-deep)}
+@media (prefers-color-scheme:dark){.hero h1{color:#E6F0EE}}
+.kpi-v{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--brand)}
+.card.big{background:var(--brand-soft)}
+.card,.panel,.qcard,.scroll,.auth form{box-shadow:var(--shadow)}
+.card.link:hover{box-shadow:var(--shadow-lg)}

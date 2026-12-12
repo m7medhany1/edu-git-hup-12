@@ -54,7 +54,7 @@ ADMIN_EMAIL=admin@eduquality.local ADMIN_PASSWORD='ChangeMe-12345' bash scripts/
 | `AI_BASE_URL` | عنوان الخدمة (مطلوب مع `openai`) | بحسب المزوّد |
 | `AI_AUTOGRADE` | `on` يعتمد المقالي واثق الدرجة، `off` اقتراح فقط | on مع Claude، off مع غيره |
 
-قاعدة البيانات: الهجرات في `db/migrations/*.sql` تُطبَّق بالترتيب (001 إلى 005). في Docker تُطبَّق تلقائيًا عند أول إنشاء. وفي قاعدة موجودة:
+قاعدة البيانات: الهجرات في `db/migrations/*.sql` تُطبَّق بالترتيب (001 إلى 006). في Docker تُطبَّق تلقائيًا عند أول إنشاء. وفي قاعدة موجودة:
 ```bash
 for f in db/migrations/*.sql; do PGPASSWORD=eduquality psql -h localhost -U eduquality -d eduquality -f "$f"; done
 ```
@@ -63,7 +63,7 @@ for f in db/migrations/*.sql; do PGPASSWORD=eduquality psql -h localhost -U eduq
 ## الاختبارات
 تعمل كلها تلقائيًا في GitHub Actions عند كل رفع:
 - اختبارات وحدات: التصحيح، الصفحات (ومنع XSS)، تحليل ردود الذكاء الاصطناعي، منطق الجودة.
-- اختبارات شاملة على PostgreSQL حقيقي: `scripts/smoke.sh` و`e2e.sh` و`e2e_ai.sh` (مع خادم ذكاء اصطناعي وهمي بلا تكلفة) و`e2e_quality.sh`.
+- اختبارات شاملة على PostgreSQL حقيقي: `scripts/smoke.sh` و`e2e.sh` و`e2e_ai.sh` (مع خادم ذكاء اصطناعي وهمي بلا تكلفة) و`e2e_quality.sh` و`e2e_forest.sh`.
 
 ## الوثائق
 | الملف | المحتوى |

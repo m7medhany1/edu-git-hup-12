@@ -101,12 +101,12 @@ inline std::string layout(const PageCtx &c, const std::string &title, const std:
     std::string h;
     h += "<!doctype html><html lang=\"" + lang + "\" dir=\"" + (ar ? "rtl" : "ltr") + "\"><head>";
     h += "<meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">";
-    h += "<meta name=\"theme-color\" content=\"#2563eb\">";
+    h += "<meta name=\"theme-color\" content=\"#0C2E35\">";
     // Cairo (Arabic + Latin). If the font cannot load, the CSS falls back to system fonts.
     h += R"(<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>)";
-    h += R"(<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">)";
+    h += R"(<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Inter:wght@400;600;700;800&display=swap">)";
     h += R"(<link rel="icon" type="image/svg+xml" href="/img/favicon.svg"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png">)";
-    h += "<title>" + esc(title) + " | EduQuality</title><link rel=\"stylesheet\" href=\"/css/style.css\"></head><body>";
+    h += "<title>" + esc(title) + " | EduQuality</title><link rel=\"stylesheet\" href=\"/css/style.css\"><link rel=\"stylesheet\" href=\"/eduquality-theme.css\"></head><body>";
     h += "<header class=\"nav\"><a class=\"brand\" href=\"/\"><img class=\"logo\" src=\"/img/logo-mark.svg\" alt=\"\" width=\"36\" height=\"36\"><span>EduQuality</span></a><nav class=\"links\">";
     if (c.loggedIn) {
         h += "<a class=\"btn ghost\" href=\"/courses\">" + tr(lang, "courses") + "</a>";
@@ -115,6 +115,11 @@ inline std::string layout(const PageCtx &c, const std::string &title, const std:
             h += "<a class=\"btn ghost\" href=\"/quality\">" + tr(lang, "quality") + "</a>";
         }
         h += "<a class=\"btn ghost\" href=\"/assistant\">" + tr(lang, "assistant") + "</a>";
+        if (c.role == "student") {
+            h += "<a class=\"btn ghost\" href=\"/forest\">" + std::string(ar ? "غابتي" : "My forest") + "</a>";
+            h += "<a class=\"btn ghost\" href=\"/leaderboard\">" + std::string(ar ? "لوحة الترتيب" : "Leaderboard") + "</a>";
+            h += "<a class=\"btn ghost\" href=\"/recommendations\">" + tr(lang, "recommendations") + "</a>";
+        }
         h += "<a class=\"btn ghost\" href=\"/dashboard\">" + tr(lang, "dashboard") + "</a>";
         h += "<form class=\"inline\" method=\"post\" action=\"/logout\"><input type=\"hidden\" name=\"csrf\" value=\"" +
              esc(c.csrf) + "\"><button class=\"btn ghost\" type=\"submit\">" + tr(lang, "logout") + "</button></form>";
@@ -185,6 +190,8 @@ inline std::string dashboardPage(const PageCtx &c, const std::string &name, cons
         b += "<a class=\"card link\" href=\"/courses\">📝<h3>" + tr(c.lang, "student_desc") + "</h3></a>";
         b += "<a class=\"card link\" href=\"/assistant\">🤖<h3>" + tr(c.lang, "assistant") + "</h3></a>";
         b += "<a class=\"card link\" href=\"/recommendations\">🎯<h3>" + tr(c.lang, "recommendations") + "</h3></a>";
+        b += "<a class=\"card link\" href=\"/forest\">🌲<h3>" + std::string(c.lang != "en" ? "غابتي EduForest" : "My forest") + "</h3></a>";
+        b += "<a class=\"card link\" href=\"/leaderboard\">🏆<h3>" + std::string(c.lang != "en" ? "لوحة الترتيب" : "Leaderboard") + "</h3></a>";
     } else if (role == "teacher") {
         b += "<a class=\"card link\" href=\"/courses\">📚<h3>" + tr(c.lang, "teacher_desc") + "</h3></a>";
         b += "<a class=\"card link\" href=\"/reviews\">✅<h3>" + tr(c.lang, "review_queue") + "</h3></a>";

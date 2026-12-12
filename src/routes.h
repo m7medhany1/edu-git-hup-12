@@ -6,4 +6,6 @@ void registerReviewRoutes();  // review queue and disputes (Phase 4)
 void registerQualityRoutes();  // quality dashboard (Phase 6)
 void registerAiRoutes();      // AI assistant and recommendations (Phase 5)
 // Grades newly submitted essays with the AI in the background (Phase 5). No-op when the AI is not configured.
+void registerForestRoutes();  // EduForest, study sessions, XP, leaderboard
+
 void scheduleEssayGrading(long long assessmentId, long long studentId, const std::string &lang);

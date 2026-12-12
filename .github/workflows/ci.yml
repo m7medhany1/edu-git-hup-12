@@ -24,6 +24,7 @@ jobs:
           g++ -std=c++20 -Wall -Wextra -I src tests/unit.cc -o unit && ./unit
           g++ -std=c++20 -Wall -Wextra -I src tests/ai_logic_test.cc -o ai_logic_test && ./ai_logic_test
           g++ -std=c++20 -Wall -Wextra -I src tests/quality_test.cc -o quality_test && ./quality_test
+          g++ -std=c++20 -Wall -Wextra -I src tests/gamification_test.cc -o gamification_test && ./gamification_test
       - name: Build
         run: cmake -B build && cmake --build build -j
       - name: Apply migrations
@@ -45,6 +46,7 @@ jobs:
           bash scripts/e2e.sh
           bash scripts/e2e_ai.sh
           bash scripts/e2e_quality.sh
+          bash scripts/e2e_forest.sh
           # second pass: same AI features through the OpenAI-compatible path used by Groq / Gemini / Ollama
           pkill -f build/eduquality || true
           sleep 2

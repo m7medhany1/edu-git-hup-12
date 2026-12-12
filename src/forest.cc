@@ -168,4 +168,50 @@ void registerForestRoutes() {
                 fail, uid, sids);
         },
         {Post});
+
+    // ---- GET /leaderboard : students ranked by server-verified XP ----
+    app().registerHandler(
+        "/leaderboard",
+        [](const HttpRequestPtr &req, Cb &&cb) {
+            Auth u;
+            if (!guard(req, cb, u, kStudent)) return;
+            auto lang = detectLang(req);
+            auto ctx = makeCtx(req, lang, u);
+            const bool ar = lang != "en";
+            auto shared = std::make_shared<Cb>(std::move(cb));
+            app().getDbClient()->execSqlAsync(
+                "SELECT u.full_name, COALESCE(SUM(x.xp), 0)::int AS xp "
+                "FROM users u LEFT JOIN xp_events x ON x.user_id = u.id "
+                "WHERE u.role = 'student' GROUP BY u.id "
+                "ORDER BY xp DESC, u.full_name LIMIT 50",
+                [shared, ctx, lang, ar](const orm::Result &r) {
+                    std::string b = "<main class=\"wrap\"><h1>" +
+                        std::string(ar ? "لوحة الترتيب" : "Leaderboard") + "</h1>";
+                    b += "<p class=\"muted\">" + std::string(ar
+                        ? "الترتيب بنقاط XP الموثقة من الخادم: جلسات دراسة حقيقية واختبارات مصححة."
+                        : "Ranked by server-verified XP: real study sessions and graded exams.") + "</p>";
+                    b += "<div class=\"scroll\"><table><thead><tr><th>#</th><th>" +
+                        std::string(ar ? "الطالب" : "Student") + "</th><th>XP</th><th>" +
+                        std::string(ar ? "المستوى" : "Level") + "</th></tr></thead><tbody>";
+                    int rank = 0;
+                    for (const auto &row : r) {
+                        int xp = row["xp"].as<int>();
+                        b += "<tr><td>" + std::to_string(++rank) + "</td><td>" +
+                             eq::esc(row["full_name"].as<std::string>()) + "</td><td>" +
+                             std::to_string(xp) + "</td><td>" +
+                             std::to_string(eq::levelFor(xp)) + "</td></tr>";
+                    }
+                    if (rank == 0)
+                        b += "<tr><td colspan=\"4\">" +
+                             std::string(ar ? "لا نقاط بعد. ابدأ جلسة دراسة في غابتك." : "No XP yet. Start a study session in your forest.") +
+                             "</td></tr>";
+                    b += "</tbody></table></div></main>";
+                    (*shared)(htmlResp(lang, eq::layout(ctx, ar ? "لوحة الترتيب" : "Leaderboard", b)));
+                },
+                [shared](const orm::DrogonDbException &e) {
+                    LOG_ERROR << "leaderboard: " << e.base().what();
+                    (*shared)(jsonErr(k500InternalServerError, "database error"));
+                });
+        },
+        {Get});
 }
