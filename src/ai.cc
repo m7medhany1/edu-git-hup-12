@@ -7,6 +7,9 @@
 #include <cctype>
 #include <cstdlib>
 #include <memory>
+#include <unistd.h>
+#include <thread>
+#include <cstdio>
 
 namespace ai {
 namespace {
@@ -79,56 +82,42 @@ void complete(const std::string &system, const std::vector<eq::ChatMsg> &message
     }
     body["messages"] = arr;
 
-    auto client = drogon::HttpClient::newHttpClient(c.ep.origin, drogon::app().getLoop());
-    auto req = drogon::HttpRequest::newHttpJsonRequest(body);
-    req->setMethod(drogon::Post);
-    if (c.openai) {
-        req->setPath(c.ep.path + "/chat/completions");
-        if (!c.key.empty()) req->addHeader("Authorization", "Bearer " + c.key);
-    } else {
-        req->setPath(c.ep.path + "/v1/messages");
-        req->addHeader("x-api-key", c.key);
-        req->addHeader("anthropic-version", "2023-06-01");
-    }
+    // curlTransport: Drogon client sent plain HTTP to HTTPS ports in this build,
+    // so use curl (proper TLS) in a detached thread; key goes via a temp config file.
+    const std::string url = c.ep.origin + c.ep.path + (c.openai ? "/chat/completions" : "/v1/messages");
+    Json::StreamWriterBuilder wb; wb["indentation"] = "";
+    const std::string payload = Json::writeString(wb, body);
+    const std::string key = c.key; const bool openai = c.openai;
+    std::thread([url, payload, key, openai, done] {
+        char cfgPath[] = "/tmp/eq_ai_cfg_XXXXXX"; int fd = mkstemp(cfgPath);
+        std::string out;
+        if (fd >= 0) {
+            std::string cfg = "silent\nshow-error\nmax-time = 60\nheader = \"Content-Type: application/json\"\n";
+            if (openai) { if (!key.empty()) cfg += "header = \"Authorization: Bearer " + key + "\"\n"; }
+            else cfg += "header = \"x-api-key: " + key + "\"\nheader = \"anthropic-version: 2023-06-01\"\n";
+            (void)!write(fd, cfg.data(), cfg.size()); close(fd);
+            char bodyPath[] = "/tmp/eq_ai_body_XXXXXX"; int bfd = mkstemp(bodyPath);
+            if (bfd >= 0) { (void)!write(bfd, payload.data(), payload.size()); close(bfd); }
+            std::string cmd = "curl -K " + std::string(cfgPath) + " --data-binary @" + bodyPath + " '" + url + "'";
+            if (FILE *pp = popen(cmd.c_str(), "r")) {
+                char buf[4096]; size_t n; while ((n = fread(buf, 1, sizeof buf, pp)) > 0) out.append(buf, n);
+                pclose(pp);
+            }
+            unlink(cfgPath); unlink(bodyPath);
+        }
+        Json::CharReaderBuilder b; Json::Value v; std::string errs;
+        std::unique_ptr<Json::CharReader> rd(b.newCharReader());
+        if (!rd->parse(out.data(), out.data() + out.size(), &v, &errs)) {
+            LOG_ERROR << "AI reply could not be parsed: " << out.substr(0, 300); done(false, ""); return;
+        }
+        std::string text;
+        if (openai) { const Json::Value &content = v["choices"][0]["message"]["content"]; if (content.isString()) text = content.asString(); }
+        else if (v["content"].isArray()) for (const auto &blk : v["content"]) if (blk["type"].asString() == "text") text += blk["text"].asString();
+        if (text.empty()) LOG_ERROR << "AI reply had no text: " << out.substr(0, 300);
+        done(!text.empty(), text);
+    }).detach();
+    return;
 
-    const bool openai = c.openai;
-    const double timeout = (c.provider == "ollama") ? 180.0 : 60.0;  // local CPU models can be slow
-    // `client` is captured so the connection object lives until the callback has run.
-    client->sendRequest(
-        req,
-        [client, done, openai](drogon::ReqResult result, const drogon::HttpResponsePtr &resp) {
-            if (result != drogon::ReqResult::Ok || !resp) {
-                LOG_ERROR << "AI request failed (network/timeout), code " << static_cast<int>(result);
-                done(false, "");
-                return;
-            }
-            std::string payload(resp->body());
-            if (resp->statusCode() != drogon::k200OK) {
-                LOG_ERROR << "AI request returned HTTP " << static_cast<int>(resp->statusCode()) << ": " << payload.substr(0, 300);
-                done(false, "");
-                return;
-            }
-            Json::CharReaderBuilder b;
-            Json::Value v;
-            std::string errs;
-            std::unique_ptr<Json::CharReader> rd(b.newCharReader());
-            if (!rd->parse(payload.data(), payload.data() + payload.size(), &v, &errs)) {
-                LOG_ERROR << "AI reply could not be parsed";
-                done(false, "");
-                return;
-            }
-            std::string text;
-            if (openai) {
-                const Json::Value &content = v["choices"][0]["message"]["content"];
-                if (content.isString()) text = content.asString();
-            } else if (v["content"].isArray()) {
-                for (const auto &blk : v["content"])
-                    if (blk["type"].asString() == "text") text += blk["text"].asString();
-            }
-            if (text.empty()) LOG_ERROR << "AI reply had no text";
-            done(!text.empty(), text);
-        },
-        timeout);
 }
 
 }  // namespace ai
