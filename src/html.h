@@ -122,6 +122,7 @@ inline std::string layout(const PageCtx &c, const std::string &title, const std:
             h += "<a class=\"btn ghost\" href=\"/planner\">" + std::string(ar ? "المخطط" : "Planner") + "</a>";
             h += "<a class=\"btn ghost\" href=\"/revision\">" + std::string(ar ? "المراجعة" : "Revision") + "</a>";
             h += "<a class=\"btn ghost\" href=\"/mistakes\">" + std::string(ar ? "أخطائي" : "Mistakes") + "</a>";
+            h += "<a class=\"btn ghost\" href=\"/notebooklm\">NotebookLM</a>";
             h += "<a class=\"btn ghost\" href=\"/notebook\">" + std::string(ar ? "دفتري" : "Notebook") + "</a>";
             h += "<a class=\"btn ghost\" href=\"/groups\">" + std::string(ar ? "مجموعاتي" : "Groups") + "</a>";
             h += "<a class=\"btn ghost\" href=\"/career\">" + std::string(ar ? "مهاراتي" : "Career") + "</a>";

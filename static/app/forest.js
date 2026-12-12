@@ -25,7 +25,7 @@
     return api('/api/v1/forest').then(function (j) {
       courses = j.courses;
       var h = j.courses.map(function (c) { return card(ar ? c.title_ar : c.title_en, c.xp, c.stage, c.next_stage_xp); }).join('');
-      if (j.free_xp > 0) h += card(T.free, j.free_xp, j.free_stage, j.free_stage >= 4 ? -1 : [20, 60, 150, 300][j.free_stage]);
+      h += card(T.free, j.free_xp, j.free_stage, j.free_stage >= 4 ? -1 : [20, 60, 150, 300][j.free_stage]);
       document.getElementById('trees').innerHTML = (h || '<p class="muted">' + T.empty + '</p>') + '<p class="muted">' + T.level + ' ' + j.level + ' · ' + j.total_xp + ' ' + T.xp + '</p>';
       document.getElementById('course').innerHTML = '<option value="">' + T.all + '</option>' + j.courses.map(function (c) { return '<option value="' + c.id + '">' + esc(ar ? c.title_ar : c.title_en) + '</option>'; }).join('');
     }).catch(function () { document.getElementById('msg').textContent = T.err; });
@@ -42,7 +42,7 @@
   function fmt(ms) { var s = Math.max(0, Math.round(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
   function finish() {
     if (!sid) return; clearInterval(timer); finB.disabled = true;
-    post('/api/v1/study/finish', { session_id: sid }).then(function (j) { msg.textContent = j.awarded_xp > 0 ? '+' + j.awarded_xp + ' ' + T.gained : T.short; }).catch(function (e) { msg.textContent = e.message; })
+    post('/api/v1/study/finish', { session_id: sid }).then(function (j) { msg.textContent = j.awarded_xp > 0 ? '+' + j.awarded_xp + ' ' + T.gained + (ar ? ' — زُرعت شجرتك في غابتك 🌳' : ' — your tree is planted in your forest 🌳') : T.short; drawGrow(1); document.getElementById('trees').scrollIntoView({behavior:'smooth'}); }).catch(function (e) { msg.textContent = e.message; })
       .then(function () { sid = null; startB.disabled = false; return load(); });
   }
   startB.addEventListener('click', function () {
