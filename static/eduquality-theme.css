@@ -37,3 +37,11 @@ body::before{background:none}
 .card.big{background:var(--brand-soft)}
 .card,.panel,.qcard,.scroll,.auth form{box-shadow:var(--shadow)}
 .card.link:hover{box-shadow:var(--shadow-lg)}
+/* eq-sidebar: navigation on the right */
+@media(min-width:900px){
+ body{padding-right:248px}
+ .nav{position:fixed;top:0;right:0;bottom:0;width:248px;flex-direction:column;align-items:stretch;justify-content:flex-start;flex-wrap:nowrap;overflow-y:auto;padding:20px 16px}
+ .brand{margin-bottom:18px}
+ .links{flex-direction:column;align-items:stretch}
+ .links .btn,.links a{text-align:right;justify-content:flex-start}
+}
