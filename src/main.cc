@@ -91,17 +91,23 @@ int main() {
                 (*shared)(redirect("/login?err=login"));
                 return;
             }
-            app().getDbClient()->execSqlAsync(
+            static eq::LoginLimiter limiter;
+        const std::string key = email + "|" + req->getPeerAddr().toIp();
+        const long long now = static_cast<long long>(std::time(nullptr));
+        if (limiter.blocked(key, now)) { (*shared)(redirect("/login?err=locked")); return; }
+        app().getDbClient()->execSqlAsync(
                 "SELECT id, password_hash, role, full_name FROM users WHERE email = $1 AND is_active",
                 [shared, pw, session, key, now](const orm::Result &r) {
                     // Hash a dummy password when the user is unknown, to keep timing similar.
                     static const std::string dummy = eq::hashPassword("dummy-password");
                     if (r.empty()) {
                         eq::verifyPassword(pw, dummy);
+                        limiter.fail(key, now);
                         (*shared)(redirect("/login?err=login"));
                         return;
                     }
                     if (!eq::verifyPassword(pw, r[0]["password_hash"].as<std::string>())) {
+                        limiter.fail(key, now);
                         (*shared)(redirect("/login?err=login"));
                         return;
                     }
@@ -250,6 +256,7 @@ int main() {
     registerQualityRoutes();
     registerForestRoutes();
     registerStudentRoutes();
+    registerExtraRoutes();
 
     app().setFileTypes({"html", "js", "css", "svg", "png", "jpg", "jpeg", "gif", "ico", "webp", "woff", "woff2", "ttf", "txt", "json"});
     app().setDocumentRoot(staticDir)

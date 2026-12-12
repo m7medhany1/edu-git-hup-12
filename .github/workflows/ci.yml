@@ -48,6 +48,7 @@ jobs:
           bash scripts/e2e_quality.sh
           bash scripts/e2e_forest.sh
           bash scripts/e2e_student.sh
+          bash scripts/e2e_extra.sh
           # second pass: same AI features through the OpenAI-compatible path used by Groq / Gemini / Ollama
           pkill -f build/eduquality || true
           sleep 2
