@@ -48,7 +48,7 @@ Q=Q[:1000]
 def psql(sql):
     env=dict(os.environ, PGPASSWORD=os.environ.get("DB_PASSWORD","eduquality"))
     r=subprocess.run(["psql","-h",os.environ.get("DB_HOST","127.0.0.1"),"-U",os.environ.get("DB_USER","eduquality"),
-                      "-d",os.environ.get("DB_NAME","eduquality"),"-v","ON_ERROR_STOP=1","-Atc",sql],
+                      "-d",os.environ.get("DB_NAME","eduquality"),"-v","ON_ERROR_STOP=1","-qAtc",sql],
                      capture_output=True,text=True,env=env)
     if r.returncode: print(r.stderr); sys.exit(1)
     return r.stdout.strip()
