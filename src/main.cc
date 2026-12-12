@@ -3,6 +3,10 @@
 #include "routes.h"
 #include "web.h"
 
+#include <ctime>
+
+#include "gamification.h"
+
 int main() {
     const std::string port = env("PORT", "8080");
     const std::string staticDir = env("STATIC_DIR", "./static");
@@ -89,7 +93,7 @@ int main() {
             }
             app().getDbClient()->execSqlAsync(
                 "SELECT id, password_hash, role, full_name FROM users WHERE email = $1 AND is_active",
-                [shared, pw, session](const orm::Result &r) {
+                [shared, pw, session, key, now](const orm::Result &r) {
                     // Hash a dummy password when the user is unknown, to keep timing similar.
                     static const std::string dummy = eq::hashPassword("dummy-password");
                     if (r.empty()) {
@@ -101,6 +105,8 @@ int main() {
                         (*shared)(redirect("/login?err=login"));
                         return;
                     }
+                    limiter.clear(key);
+
                     startSession(session, r[0]["id"].as<int64_t>(), r[0]["role"].as<std::string>(),
                                  r[0]["full_name"].as<std::string>());
                     (*shared)(redirect("/dashboard"));
@@ -243,6 +249,7 @@ int main() {
     registerAiRoutes();
     registerQualityRoutes();
     registerForestRoutes();
+    registerStudentRoutes();
 
     app().setFileTypes({"html", "js", "css", "svg", "png", "jpg", "jpeg", "gif", "ico", "webp", "woff", "woff2", "ttf", "txt", "json"});
     app().setDocumentRoot(staticDir)

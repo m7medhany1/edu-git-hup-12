@@ -118,6 +118,10 @@ inline std::string layout(const PageCtx &c, const std::string &title, const std:
         if (c.role == "student") {
             h += "<a class=\"btn ghost\" href=\"/forest\">" + std::string(ar ? "غابتي" : "My forest") + "</a>";
             h += "<a class=\"btn ghost\" href=\"/leaderboard\">" + std::string(ar ? "لوحة الترتيب" : "Leaderboard") + "</a>";
+            h += "<a class=\"btn ghost\" href=\"/student\">" + std::string(ar ? "لوحتي الذكية" : "My dashboard") + "</a>";
+            h += "<a class=\"btn ghost\" href=\"/planner\">" + std::string(ar ? "المخطط" : "Planner") + "</a>";
+            h += "<a class=\"btn ghost\" href=\"/revision\">" + std::string(ar ? "المراجعة" : "Revision") + "</a>";
+            h += "<a class=\"btn ghost\" href=\"/mistakes\">" + std::string(ar ? "أخطائي" : "Mistakes") + "</a>";
             h += "<a class=\"btn ghost\" href=\"/recommendations\">" + tr(lang, "recommendations") + "</a>";
         }
         h += "<a class=\"btn ghost\" href=\"/dashboard\">" + tr(lang, "dashboard") + "</a>";
