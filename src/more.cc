@@ -66,7 +66,7 @@ void registerMoreRoutes() {
 
     app().registerHandler("/match/toggle", [](const HttpRequestPtr &req, Cb &&cb) {
         Auth u; if (!guardPost(req, cb, u, kStudent, "/match")) return;
-        int64_t cid = 0; if (!eq::parseId(req->getParameter("course_id"), cid)) { cb(redirect("/match")); return; }
+        long long cid = 0; if (!eq::parseId(req->getParameter("course_id"), cid)) { cb(redirect("/match")); return; }
         auto shared = std::make_shared<Cb>(std::move(cb));
         app().getDbClient()->execSqlAsync(
             "WITH del AS (DELETE FROM match_optin WHERE user_id=$1::bigint AND course_id=$2::bigint RETURNING 1)"
