@@ -254,7 +254,7 @@ void registerAiRoutes() {
                             "SELECT $1::bigint, $2::bigint, x.content, NULLIF(x.reason, '') "
                             "FROM jsonb_to_recordset($3::jsonb) AS x(content text, reason text) RETURNING id",
                             [shared](const orm::Result &) { (*shared)(redirect("/recommendations?msg=rec_saved")); },
-                            onErr(shared, "/courses?msg=invalid"), std::string(aids), std::string(uid), js);
+                            onErr(shared, "/courses?msg=invalid"), std::string(uid), std::string(aids), js);
                     };
 
                     // Rule-based fallback (also used when the AI is off or fails).
