@@ -42,21 +42,33 @@ jobs:
           python3 scripts/mock_ai.py 9999 &
           ./build/eduquality > server.log 2>&1 &
           sleep 5
+          echo "RUNNING scripts/smoke.sh"
           bash scripts/smoke.sh
+          echo "RUNNING scripts/e2e.sh"
           bash scripts/e2e.sh
+          echo "RUNNING scripts/e2e_ai.sh"
           bash scripts/e2e_ai.sh
+          echo "RUNNING scripts/e2e_quality.sh"
           bash scripts/e2e_quality.sh
+          echo "RUNNING scripts/e2e_forest.sh"
           bash scripts/e2e_forest.sh
+          echo "RUNNING scripts/e2e_student.sh"
           bash scripts/e2e_student.sh
+          echo "RUNNING scripts/e2e_extra.sh"
           bash scripts/e2e_extra.sh
+          echo "RUNNING scripts/e2e_final.sh"
           bash scripts/e2e_final.sh
+          echo "RUNNING scripts/e2e_more.sh"
           bash scripts/e2e_more.sh
+          echo "RUNNING scripts/e2e_hub.sh"
+          bash scripts/e2e_hub.sh
           # second pass: same AI features through the OpenAI-compatible path used by Groq / Gemini / Ollama
           pkill -f build/eduquality || true
           sleep 2
           AI_PROVIDER=openai AI_BASE_URL=http://127.0.0.1:9999/v1 AI_MODEL=mock AI_AUTOGRADE=on ./build/eduquality > server2.log 2>&1 &
           sleep 5
           curl -s localhost:8080/health | grep -q '"ai_provider":"openai"'
+          echo "RUNNING scripts/e2e_ai.sh"
           bash scripts/e2e_ai.sh
       - name: Server log (on failure)
         if: failure()

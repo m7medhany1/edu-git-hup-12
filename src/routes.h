@@ -12,6 +12,7 @@ void registerStudentRoutes();  // insights, planner, revision, mistakes (Phase 3
 
 void registerExtraRoutes();
 void registerFinalRoutes();
-void registerMoreRoutes();  // recovery, match, topics, notebook import (Phase 6)  // quiz, simulator, achievements, settings, oral, tutor (Phase 5)  // notebook, groups, career, graph, challenges (Phase 4)
+void registerMoreRoutes();
+void registerHubRoutes();  // student hub + analytics (Phase 7)  // recovery, match, topics, notebook import (Phase 6)  // quiz, simulator, achievements, settings, oral, tutor (Phase 5)  // notebook, groups, career, graph, challenges (Phase 4)
 
 void scheduleEssayGrading(long long assessmentId, long long studentId, const std::string &lang);

@@ -259,6 +259,7 @@ int main() {
     registerExtraRoutes();
     registerFinalRoutes();
     registerMoreRoutes();
+    registerHubRoutes();
 
     app().setFileTypes({"html", "js", "css", "svg", "png", "jpg", "jpeg", "gif", "ico", "webp", "woff", "woff2", "ttf", "txt", "json"});
     app().setDocumentRoot(staticDir)
