@@ -62,6 +62,8 @@ jobs:
           bash scripts/e2e_more.sh
           echo "RUNNING scripts/e2e_hub.sh"
           bash scripts/e2e_hub.sh
+          echo "RUNNING scripts/e2e_all.sh"
+          bash scripts/e2e_all.sh
           # second pass: same AI features through the OpenAI-compatible path used by Groq / Gemini / Ollama
           pkill -f build/eduquality || true
           sleep 2
