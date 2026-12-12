@@ -121,7 +121,7 @@ void registerAllRoutes() {
                 if (!q.empty() && r.empty()) b += "<div class=\"panel\">" + T(ar,"لا نتائج في دفترك.","No matches in your notebook.") + "</div>";
                 for (const auto &row : r)
                     b += "<div class=\"qcard\"><h3>" + eq::esc(row["title"].as<std::string>()) + "</h3><p>" +
-                         eq::esc(eq::cutUtf8(row["body"].as<std::string>(), 600)) + "</p></div>";
+                         eq::esc(eq::shorten(row["body"].as<std::string>(), 600)) + "</p></div>";
                 b += "</main>";
                 (*shared)(htmlResp(lang, eq::layout(ctx, T(ar,"اسأل دفترك","Notebook search"), b)));
             }, onErr(shared, "/notebook"), std::to_string(u.id), q);
