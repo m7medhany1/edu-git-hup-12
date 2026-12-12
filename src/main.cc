@@ -257,6 +257,7 @@ int main() {
     registerForestRoutes();
     registerStudentRoutes();
     registerExtraRoutes();
+    registerFinalRoutes();
 
     app().setFileTypes({"html", "js", "css", "svg", "png", "jpg", "jpeg", "gif", "ico", "webp", "woff", "woff2", "ttf", "txt", "json"});
     app().setDocumentRoot(staticDir)

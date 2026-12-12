@@ -10,6 +10,7 @@ void registerForestRoutes();  // EduForest, study sessions, XP, leaderboard
 
 void registerStudentRoutes();  // insights, planner, revision, mistakes (Phase 3)
 
-void registerExtraRoutes();  // notebook, groups, career, graph, challenges (Phase 4)
+void registerExtraRoutes();
+void registerFinalRoutes();  // quiz, simulator, achievements, settings, oral, tutor (Phase 5)  // notebook, groups, career, graph, challenges (Phase 4)
 
 void scheduleEssayGrading(long long assessmentId, long long studentId, const std::string &lang);

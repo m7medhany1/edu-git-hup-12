@@ -11,5 +11,5 @@ list(APPEND CMAKE_IGNORE_PREFIX_PATH /opt/conda)
 find_package(Drogon CONFIG REQUIRED)
 find_package(OpenSSL REQUIRED)
 
-add_executable(eduquality src/main.cc src/courses.cc src/reviews.cc src/ai.cc src/ai_routes.cc src/quality.cc src/forest.cc src/student.cc src/extra.cc)
+add_executable(eduquality src/main.cc src/courses.cc src/reviews.cc src/ai.cc src/ai_routes.cc src/quality.cc src/forest.cc src/student.cc src/extra.cc src/final.cc)
 target_link_libraries(eduquality PRIVATE Drogon::Drogon OpenSSL::Crypto)
