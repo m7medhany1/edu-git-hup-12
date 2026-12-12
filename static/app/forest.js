@@ -32,6 +32,13 @@
   }
   var timer = null, sid = null, endAt = 0;
   var clock = document.getElementById('clock'), msg = document.getElementById('msg'), startB = document.getElementById('start'), finB = document.getElementById('finish');
+  var startedAt = 0, plannedMs = 0;
+  var grow = document.createElement('div'); grow.id='growTree'; grow.style.cssText='text-align:center;margin:12px 0';
+  clock.parentNode.insertBefore(grow, clock);
+  function drawGrow(pct){ var st = pct<.2?0:pct<.45?1:pct<.7?2:pct<.95?3:4;
+    grow.innerHTML = '<div style="width:'+(120+pct*140)+'px;margin:auto;transition:width 1s">'+tree(st)+'</div>'
+      + '<p class="muted">'+T.stages[st]+' · '+Math.round(pct*100)+'%</p>'; }
+  drawGrow(0);
   function fmt(ms) { var s = Math.max(0, Math.round(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
   function finish() {
     if (!sid) return; clearInterval(timer); finB.disabled = true;
@@ -41,8 +48,8 @@
   startB.addEventListener('click', function () {
     var m = parseInt(document.getElementById('minutes').value, 10) || 25; startB.disabled = true;
     post('/api/v1/study/start', { planned_minutes: m, course_id: document.getElementById('course').value }).then(function (j) {
-      sid = j.session_id; endAt = Date.now() + m * 60000; finB.disabled = false; msg.textContent = T.started;
-      timer = setInterval(function () { var left = endAt - Date.now(); clock.textContent = fmt(left); if (left <= 0) finish(); }, 500);
+      sid = j.session_id; startedAt = Date.now(); plannedMs = m * 60000; endAt = startedAt + plannedMs; drawGrow(0); finB.disabled = false; msg.textContent = T.started;
+      timer = setInterval(function () { var left = endAt - Date.now(); clock.textContent = fmt(left); drawGrow(Math.min(1,(Date.now()-startedAt)/plannedMs)); if (left <= 0) finish(); }, 500);
     }).catch(function (e) { msg.textContent = e.message; startB.disabled = false; });
   });
   finB.addEventListener('click', finish);

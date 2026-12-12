@@ -59,6 +59,9 @@ aid=psql(f"INSERT INTO assessments(course_id,title,duration_minutes,created_by,p
 # published column may not exist in older schema: insert plainly, then publish if column exists
 aid=psql(f"INSERT INTO assessments(course_id,title,duration_minutes,created_by) VALUES({cid},'بطولة حاسبات — 1000 سؤال',180,{admin}) RETURNING id")
 psql(f"UPDATE assessments SET published=true WHERE id={aid}") if psql("SELECT 1 FROM information_schema.columns WHERE table_name='assessments' AND column_name='published'") else None
+existing=int(psql(f"SELECT count(*) FROM questions WHERE assessment_id IN (SELECT id FROM assessments WHERE course_id={cid})") or 0)
+if existing>=1000:
+    print(f"Championship already seeded: course={cid} questions={existing}"); sys.exit(0)
 vals=[]
 for i,(body,opts,correct) in enumerate(Q):
     b=body.replace("'","''"); o=json.dumps(opts).replace("'","''")
