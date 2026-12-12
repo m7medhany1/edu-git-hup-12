@@ -46,12 +46,14 @@ grep -q 'Needs teacher' <<<"$R" && fail "a low-confidence AI suggestion must sta
 
 # the low-confidence essay waits in the queue, with the AI suggestion visible to the teacher
 Q=$(curl -s -b "$J/a" "$BASE/reviews")
-GID=$(grep -o '/review?id=[0-9]*' <<<"$Q" | head -1 | sed 's/.*=//')
-[ -n "$GID" ] || fail "low-confidence essay should be in the review queue"
+GIDS=$(grep -o '/review?id=[0-9]*' <<<"$Q" | sed 's/.*=//' | sort -un)
+[ -n "$GIDS" ] || fail "low-confidence essay should be in the review queue"
 P=""
 for i in $(seq 1 20); do
-  P=$(curl -s -b "$J/a" "$BASE/review?id=$GID")
-  grep -q 'Needs teacher' <<<"$P" && break
+  for GID in $GIDS; do
+    P=$(curl -s -b "$J/a" "$BASE/review?id=$GID")
+    grep -q 'Needs teacher' <<<"$P" && break 2
+  done
   sleep 1
 done
 grep -q 'Needs teacher' <<<"$P" || fail "teacher should see the AI suggestion on the review page"
