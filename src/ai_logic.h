@@ -108,7 +108,7 @@ struct AiPreset {
 // Known provider names. Model names change over time: override with AI_MODEL when a provider retires one.
 inline bool aiPreset(const std::string &name, AiPreset &out) {
     if (name == "anthropic") { out = {"https://api.anthropic.com", "claude-sonnet-5-5", false, false}; return true; }
-    if (name == "groq") { out = {"https://api.groq.com/openai/v1", "llama-3.3-70b-versatile", true, false}; return true; }
+    if (name == "groq") { out = {"https://api.groq.com/openai/v1", "qwen/qwen3.8-27b", true, false}; return true; }
     if (name == "gemini") { out = {"https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash", true, false}; return true; }
     if (name == "ollama") { out = {"http://localhost:11434/v1", "qwen2.5:7b", true, true}; return true; }
     if (name == "openai") { out = {"", "", true, false}; return true; }  // any other OpenAI-compatible service: set AI_BASE_URL and AI_MODEL
