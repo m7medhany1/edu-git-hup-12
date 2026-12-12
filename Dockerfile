@@ -6,7 +6,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /src
 COPY CMakeLists.txt .
 COPY src ./src
-RUN cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j
+RUN cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j1
 
 FROM ubuntu:24.04
 ENV DEBIAN_FRONTEND=noninteractive
