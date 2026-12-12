@@ -1,0 +1,34 @@
+/* EduQuality design system — Premium Minimal, calm teal (approved 2026-12-12)
+   Light theme. Navy/teal is for navigation and headings only; the primary
+   teal is for primary actions and selected items; status colors are semantic. */
+:root {
+  --eq-deep: #0C2E35;        /* sidebar, headings */
+  --eq-primary: #0E7C86;     /* primary actions, selected */
+  --eq-primary-hover: #0B6871;
+  --eq-progress: #14957A;    /* progress, growth, EduForest */
+  --eq-soft: #E2F0EE;        /* soft highlight surfaces */
+  --eq-bg: #F5F8F8;          /* page background */
+  --eq-surface: #FFFFFF;     /* cards */
+  --eq-text: #1C2B2E;
+  --eq-text-2: #5F7377;
+  --eq-border: #DDE8E6;
+  --eq-success: #0E6B4A;
+  --eq-success-bg: #E6F4EE;
+  --eq-warning: #8A5A00;
+  --eq-warning-bg: #FFF4DE;
+  --eq-error: #B42318;
+  --eq-error-bg: #FDECEC;
+  --eq-radius: 12px;
+  --eq-radius-sm: 8px;
+  --eq-font: "IBM Plex Sans Arabic", Tajawal, Inter, system-ui, sans-serif;
+}
+body { background: var(--eq-bg); color: var(--eq-text); font-family: var(--eq-font); }
+.eq-sidebar { background: var(--eq-deep); color: #fff; }
+.eq-sidebar a { color: #B9D2D0; border-radius: var(--eq-radius-sm); }
+.eq-sidebar a.active { background: var(--eq-primary); color: #fff; font-weight: 700; }
+.eq-card { background: var(--eq-surface); border: 1px solid var(--eq-border); border-radius: var(--eq-radius); }
+.eq-card--next { background: var(--eq-soft); border-color: #CBE3DF; }
+.eq-btn { background: var(--eq-primary); color: #fff; border: 0; border-radius: var(--eq-radius-sm); font-weight: 700; cursor: pointer; }
+.eq-btn:hover { background: var(--eq-primary-hover); }
+.eq-progress { height: 7px; background: var(--eq-soft); border-radius: 999px; overflow: hidden; }
+.eq-progress > i { display: block; height: 100%; background: var(--eq-progress); border-radius: 999px; }
