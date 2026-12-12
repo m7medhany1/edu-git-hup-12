@@ -11,7 +11,7 @@ RUN cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j
 FROM ubuntu:24.04
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libdrogon1t64 libpq5 libjsoncpp25 ca-certificates \
+    libdrogon1t64 libpq5 libjsoncpp25 ca-certificates curl \
     && rm -rf /var/lib/apt/lists/* || true
 WORKDIR /app
 COPY --from=build /src/build/eduquality /app/eduquality

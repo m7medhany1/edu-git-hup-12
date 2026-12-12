@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: eduquality
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: AI_PROVIDER
+        value: groq
+      - key: AI_AUTOGRADE
+        value: "on"
+      - key: AI_API_KEY
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DB_HOST
+        fromDatabase: {name: eduquality-db, property: host}
+      - key: DB_PORT
+        fromDatabase: {name: eduquality-db, property: port}
+      - key: DB_NAME
+        fromDatabase: {name: eduquality-db, property: database}
+      - key: DB_USER
+        fromDatabase: {name: eduquality-db, property: user}
+      - key: DB_PASSWORD
+        fromDatabase: {name: eduquality-db, property: password}
+databases:
+  - name: eduquality-db
+    plan: free
+    databaseName: eduquality
+    user: eduquality
