@@ -139,7 +139,10 @@ void registerAllRoutes() {
             "<label>" + T(ar,"العنوان","Title") + "<input name=\"title\" id=\"t\" maxlength=\"200\" required></label>"
             "<label>" + T(ar,"النص المستخرج","Extracted text") + "<textarea name=\"body\" id=\"body\" rows=\"10\" maxlength=\"20000\" required></textarea></label>"
             "<button class=\"btn\" type=\"submit\">" + T(ar,"احفظ وحلّل","Save and analyse") + "</button></form></div>"
-            "<script>"
+            "<script src=\"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js\"></script>"
+            "<script>if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc=\"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js\";</script>"
+            "<p class=\"muted\" id=\"status\"></p><script>"
+
             "async function unzipText(buf,name){var v=new DataView(buf),u=new Uint8Array(buf);"
             "for(var i=0;i<u.length-30;i++){if(v.getUint32(i,true)!==0x04034b50)continue;"
             "var method=v.getUint16(i+8,true),csize=v.getUint32(i+18,true),nlen=v.getUint16(i+26,true),elen=v.getUint16(i+28,true);"
@@ -153,9 +156,7 @@ void registerAllRoutes() {
             "document.getElementById('t').value=file.name.replace(/\\.[^.]+$/,'');var buf=await file.arrayBuffer();var text='';"
             "if(/\\.docx$/i.test(file.name)){var xml=await unzipText(buf,'word/document.xml');"
             "text=xml.replace(/<w:p[ >]/g,'\\n').replace(/<[^>]+>/g,'');}"
-            "else if(/\\.pdf$/i.test(file.name)){var raw=new TextDecoder('latin1').decode(buf);var parts=[];"
-            "var re=/\\((?:\\\\.|[^\\\\,)])*\\)\\s*Tj/g,m;while((m=re.exec(raw))!==null)parts.push(m[0].slice(1,m[0].lastIndexOf(')')));"
-            "text=parts.join(' ');}"
+            "else if(/\\.pdf$/i.test(file.name)){var st=document.getElementById('status');st.textContent='جارٍ استخراج نص PDF...';try{var pdf=await pdfjsLib.getDocument({data:buf}).promise;var pages=[];for(var pg=1;pg<=pdf.numPages;pg++){var page=await pdf.getPage(pg);var tc=await page.getTextContent();pages.push('[صفحة '+pg+'] '+tc.items.map(function(it){return it.str;}).join(' '));st.textContent='استُخرجت '+pg+' من '+pdf.numPages+' صفحة';}text=pages.join('\\n\\n');st.textContent=text.trim().length<200?'تنبيه: النص المستخرج قصير جدًا، الملف غالبًا ممسوح ضوئيًا (صور) ولن يصلح مصدرًا.':'تم الاستخراج: '+pdf.numPages+' صفحة، '+text.length+' حرف. راجع النص ثم احفظ.';}catch(err){st.textContent='تعذّر قراءة PDF: '+err.message;}}"
             "else text=new TextDecoder().decode(buf);"
             "document.getElementById('body').value=text.slice(0,20000);});"
             "</script></main>";
